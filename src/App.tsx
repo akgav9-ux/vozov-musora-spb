@@ -129,22 +129,13 @@ function ReviewCard({ review }: { review: Review }) {
   return (
     <article className="review-card">
       <div className="review-top">
-        {review.avatar ? (
-          <img
-            src={`/images/${review.avatar}`}
-            alt=""
-            className="review-avatar"
-            loading="lazy"
-          />
-        ) : (
-          <span className="review-avatar avatar-initials">
-            {review.name
-              .split(" ")
-              .map((name) => name[0])
-              .slice(0, 2)
-              .join("")}
-          </span>
-        )}
+        <span className="review-avatar avatar-initials" aria-hidden="true">
+          {review.name
+            .split(" ")
+            .map((name) => name[0])
+            .slice(0, 2)
+            .join("")}
+        </span>
         <div>
           <h3>{review.name}</h3>
           <time>{review.date}</time>
