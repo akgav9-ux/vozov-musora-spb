@@ -155,7 +155,7 @@ async function createOrder(req, res) {
   if (customer_name.length < 2 || customer_name.length > 70 ||
       phone.replace(/\D/g, "").length !== 11 ||
       address.length > 300 || service.length < 2 || service.length > 200 ||
-      volume.length > 200 || details.length < 3 || details.length > 2000 || price_estimate.length > 100) {
+      volume.length > 200 || details.length < 1 || details.length > 2000 || price_estimate.length > 100) {
     return json(res, 400, { error: "Проверьте имя, телефон и услугу." });
   }
 
