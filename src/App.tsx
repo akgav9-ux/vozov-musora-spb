@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import Modal from "./components/Modal";
+import ServiceLandingPage from "./components/ServiceLandingPage";
 import {
   RecycleMark,
   ServiceIcon,
@@ -1053,6 +1054,10 @@ export default function App() {
         ))}
       </nav>
     );
+  }
+
+  if (window.location.pathname !== "/" && window.location.pathname !== "/prices") {
+    return <ServiceLandingPage pathname={window.location.pathname} />;
   }
 
   if (window.location.pathname === "/prices") return <PricePage />;
