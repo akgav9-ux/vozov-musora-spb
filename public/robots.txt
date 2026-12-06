@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vozov-musora-spb.ru/sitemap.xml
