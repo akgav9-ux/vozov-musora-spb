@@ -168,7 +168,7 @@ const serviceLinks = [
 ] as const;
 
 export default function ServiceLandingPage({ pathname }: { pathname: string }) {
-  const page = landings.find((item) => pathname.replace(/\\/$/, "").endsWith(item.slug));
+  const page = landings.find((item) => pathname.replace(/\/$/, "").endsWith(item.slug));
   useEffect(() => {
     if (!page) return;
     document.title = page.title;
