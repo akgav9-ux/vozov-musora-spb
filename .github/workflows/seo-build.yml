@@ -33,6 +33,11 @@ jobs:
             const html = fs.readFileSync(file, 'utf8');
             if (!html.includes(page.h1)) throw new Error(`Missing H1 in: ${file}`);
             if (!html.includes(page.title)) throw new Error(`Missing title in: ${file}`);
+            if (!html.includes(page.description)) throw new Error(`Missing description in: ${file}`);
+            if (!html.includes(`rel="canonical" href="https://vozov-musora-spb.ru/${page.slug}"`)) {
+              throw new Error(`Missing canonical URL in: ${file}`);
+            }
+            if (!html.includes('"@type":"FAQPage"')) throw new Error(`Missing FAQ schema in: ${file}`);
             if (!sitemap.includes(`https://vozov-musora-spb.ru/${page.slug}`)) {
               throw new Error(`Missing sitemap URL: ${page.slug}`);
             }
