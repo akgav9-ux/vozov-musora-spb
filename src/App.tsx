@@ -1057,6 +1057,26 @@ export default function App() {
     );
   }
 
+  if (window.location.pathname === "/karta-sayta" || window.location.pathname === "/karta-sayta/") {
+    return (
+      <main className="public-sitemap">
+        <div className="public-sitemap-inner">
+          <a className="public-sitemap-back" href="/">← На главную</a>
+          <p className="eyebrow">ВЫВОЗ МУСОРА · СПБ И ЛЕНИНГРАДСКАЯ ОБЛАСТЬ</p>
+          <h1>Все услуги и районы</h1>
+          <p className="public-sitemap-lead">Выберите нужную услугу или направление. На отдельных страницах собрана информация об условиях вывоза и расчёте стоимости.</p>
+          <h2>Услуги и виды вывоза</h2>
+          <nav className="public-sitemap-links" aria-label="Все услуги и направления">
+            {seoPages.map((page) => (
+              <a href={`/${page.slug}`} key={page.slug}>{page.h1}<ArrowRight size={16} /></a>
+            ))}
+          </nav>
+          <a className="public-sitemap-back" href="/">Вернуться на главную</a>
+        </div>
+      </main>
+    );
+  }
+
   if (window.location.pathname !== "/" && window.location.pathname !== "/prices") {
     return <ServiceLandingPage pathname={window.location.pathname} />;
   }
@@ -1256,18 +1276,11 @@ export default function App() {
           </div>
         </section>
 
-        <section className="seo-links-section site-container" aria-labelledby="seo-links-heading">
-          <div className="section-heading">
-            <span />
-            <h2 id="seo-links-heading">Что ещё можем вывезти</h2>
-            <span />
-          </div>
-          <p className="seo-links-intro">Отдельные страницы помогут быстро выбрать нужную услугу и узнать, какие сведения подготовить для расчёта стоимости.</p>
-          <nav className="seo-links-grid" aria-label="Все услуги по вывозу">
-            {seoPages.map((page) => (
-              <a href={`/${page.slug}`} key={page.slug}>{page.h1}</a>
-            ))}
-          </nav>
+        <section className="seo-links-section site-container" aria-label="Дополнительные направления">
+          <a className="seo-directory-link" href="/karta-sayta">
+            <span><strong>Все услуги и районы</strong><small>Посмотреть полный список направлений</small></span>
+            <ArrowRight size={20} />
+          </a>
         </section>
 
         <section
@@ -1501,9 +1514,7 @@ export default function App() {
               Политика конфиденциальности
             </button>
             <span>|</span>
-            <button onClick={() => setModal({ type: "sitemap" })}>
-              Карта сайта
-            </button>
+            <a href="/karta-sayta">Все услуги и районы</a>
           </div>
         </div>
       </footer>
