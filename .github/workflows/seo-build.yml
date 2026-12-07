@@ -1,0 +1,41 @@
+name: SEO pages build check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build site and prerender SEO pages
+        run: npm run build
+      - name: Verify generated SEO routes
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const pages = JSON.parse(fs.readFileSync('seo-pages.json', 'utf8'));
+          const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
+          for (const page of pages) {
+            const file = `dist/${page.slug}/index.html`;
+            if (!fs.existsSync(file)) throw new Error(`Missing generated page: ${file}`);
+            const html = fs.readFileSync(file, 'utf8');
+            if (!html.includes(page.h1)) throw new Error(`Missing H1 in: ${file}`);
+            if (!html.includes(page.title)) throw new Error(`Missing title in: ${file}`);
+            if (!sitemap.includes(`https://vozov-musora-spb.ru/${page.slug}`)) {
+              throw new Error(`Missing sitemap URL: ${page.slug}`);
+            }
+          }
+          console.log(`Verified ${pages.length} generated landing pages.`);
+          NODE
