@@ -1264,13 +1264,6 @@ export default function App() {
           </div>
           <p className="seo-links-intro">Отдельные страницы помогут быстро выбрать нужную услугу и узнать, какие сведения подготовить для расчёта стоимости.</p>
           <nav className="seo-links-grid" aria-label="Все услуги по вывозу">
-            <a href="/vyvoz-stroitelnogo-musora-spb">Строительный мусор</a>
-            <a href="/vyvoz-bytovogo-musora-spb">Бытовой мусор</a>
-            <a href="/vyvoz-staroy-mebeli-spb">Старая мебель и техника</a>
-            <a href="/vyvoz-musora-v-meshkah-spb">Мусор в мешках</a>
-            <a href="/vyvoz-musora-konteynerom-spb">Контейнеры</a>
-            <a href="/gruzchiki-spb">Грузчики</a>
-            <a href="/demontazh-spb">Демонтаж</a>
             {seoPages.map((page) => (
               <a href={`/${page.slug}`} key={page.slug}>{page.h1}</a>
             ))}
