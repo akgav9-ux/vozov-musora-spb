@@ -802,13 +802,14 @@ function PricePage() {
   );
 }
 
-export default function App() {
+export default function App({ pathname: initialPathname }: { pathname?: string } = {}) {
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const reduceMotion = useReducedMotion();
   const closeModal = useCallback(() => setModal(null), []);
+  const pathname = initialPathname ?? (typeof window !== "undefined" ? window.location.pathname : "/");
 
   useEffect(() => {
     let cancelled = false;
@@ -1057,7 +1058,7 @@ export default function App() {
     );
   }
 
-  if (window.location.pathname === "/karta-sayta" || window.location.pathname === "/karta-sayta/") {
+  if (pathname === "/karta-sayta" || pathname === "/karta-sayta/") {
     return (
       <main className="public-sitemap">
         <div className="public-sitemap-inner">
@@ -1077,11 +1078,11 @@ export default function App() {
     );
   }
 
-  if (window.location.pathname !== "/" && window.location.pathname !== "/prices") {
-    return <ServiceLandingPage pathname={window.location.pathname} />;
+  if (pathname !== "/" && pathname !== "/prices") {
+    return <ServiceLandingPage pathname={pathname} />;
   }
 
-  if (window.location.pathname === "/prices") return <PricePage />;
+  if (pathname === "/prices") return <PricePage />;
 
   return (
     <>
