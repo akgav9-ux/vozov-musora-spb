@@ -3018,3 +3018,46 @@ h3 {
   .landing-related > div { grid-template-columns: 1fr; }
   .landing-footer { flex-direction: column; padding: 18px; }
 }
+
+/* Crawlable service landing links */
+.seo-links-section {
+  padding-top: 34px;
+  padding-bottom: 58px;
+}
+.seo-links-intro {
+  max-width: 760px;
+  margin: 0 auto 22px;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.65;
+}
+.seo-links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.seo-links-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 13px 16px;
+  border: 1px solid rgba(15, 42, 78, .12);
+  border-radius: 12px;
+  color: #12345a;
+  background: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.seo-links-grid a:hover {
+  border-color: #e8b900;
+  transform: translateY(-2px);
+}
+@media (max-width: 760px) {
+  .seo-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .seo-links-grid a { min-height: 48px; padding: 11px 12px; font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .seo-links-grid { grid-template-columns: 1fr; }
+}
