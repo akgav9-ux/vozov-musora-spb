@@ -53,16 +53,40 @@ function seoStaticPages() {
           </main>`;
         const schema = {
           "@context": "https://schema.org",
-          "@type": "Service",
-          name: page.h1,
-          serviceType: page.h1,
-          description: page.description,
-          areaServed: [
-            { "@type": "City", name: "Санкт-Петербург" },
-            { "@type": "AdministrativeArea", name: "Ленинградская область" }
-          ],
-          provider: { "@type": "Organization", name: "ВывозМусора СПб", url: "https://vozov-musora-spb.ru/" },
-          url: canonical
+          "@graph": [
+            {
+              "@type": "Service",
+              name: page.h1,
+              serviceType: page.h1,
+              description: page.description,
+              areaServed: [
+                { "@type": "City", name: "Санкт-Петербург" },
+                { "@type": "AdministrativeArea", name: "Ленинградская область" }
+              ],
+              provider: {
+                "@type": "Organization",
+                name: "ВывозМусора СПб",
+                url: "https://vozov-musora-spb.ru/",
+                telephone: "+7-967-344-84-84"
+              },
+              url: canonical
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Главная", item: "https://vozov-musora-spb.ru/" },
+                { "@type": "ListItem", position: 2, name: page.h1, item: canonical }
+              ]
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: page.faq.map((item: any) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: { "@type": "Answer", text: item.a }
+              }))
+            }
+          ]
         };
         let html = template
           .replace(new RegExp("<title>[\\s\\S]*?</title>", "i"), `<title>${escapeHtml(page.title)}</title>`)
