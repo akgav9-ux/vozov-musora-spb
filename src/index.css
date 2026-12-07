@@ -3061,3 +3061,33 @@ h3 {
 @media (max-width: 420px) {
   .seo-links-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Public HTML directory for service and location pages */
+.seo-directory-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px 22px;
+  border: 1px solid rgba(15, 42, 78, .14);
+  border-radius: 14px;
+  color: #12345a;
+  background: #fff;
+  text-decoration: none;
+}
+.seo-directory-link span { display: grid; gap: 4px; }
+.seo-directory-link strong { font-size: 16px; }
+.seo-directory-link small { color: #64748b; font-size: 13px; }
+.seo-directory-link:hover { border-color: #e8b900; }
+.public-sitemap { min-height: 100vh; padding: 36px 20px 64px; background: #f7f9fc; color: #12345a; }
+.public-sitemap-inner { max-width: 1040px; margin: 0 auto; }
+.public-sitemap-back { display: inline-block; margin-bottom: 24px; color: #12345a; font-weight: 700; text-decoration: none; }
+.public-sitemap h1 { margin: 10px 0 12px; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; }
+.public-sitemap h2 { margin: 32px 0 16px; font-size: 23px; }
+.public-sitemap-lead { max-width: 760px; color: #64748b; line-height: 1.7; }
+.public-sitemap-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.public-sitemap-links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 13px 16px; border: 1px solid rgba(15, 42, 78, .12); border-radius: 12px; color: #12345a; background: #fff; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.public-sitemap-links a:hover { border-color: #e8b900; }
+@media (max-width: 640px) { .public-sitemap-links { grid-template-columns: 1fr; } .public-sitemap { padding: 24px 16px 48px; } }
