@@ -1,4 +1,5 @@
 import path from "path";
+import fs from "node:fs/promises";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -8,9 +9,83 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function seoStaticPages() {
+  return {
+    name: "seo-static-pages",
+    apply: "build" as const,
+    async closeBundle() {
+      const root = path.resolve(__dirname, "dist");
+      const pages = JSON.parse(await fs.readFile(path.resolve(__dirname, "seo-pages.json"), "utf8"));
+      const template = await fs.readFile(path.join(root, "index.html"), "utf8");
+      const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]!);
+      for (const page of pages) {
+        const canonical = `https://vozov-musora-spb.ru/${page.slug}`;
+        const sections = page.sections.map((section: any) => `
+          <article class="landing-section">
+            <h2>${escapeHtml(section.title)}</h2>
+            <p>${escapeHtml(section.text)}</p>
+            ${section.bullets ? `<ul>${section.bullets.map((item: string) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+          </article>`).join("");
+        const faq = page.faq.map((item: any) => `
+          <article><h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p></article>`).join("");
+        const links = pages.filter((item: any) => item.slug !== page.slug).map((item: any) =>
+          `<a href="/${escapeHtml(item.slug)}">${escapeHtml(item.h1)}</a>`).join("");
+        const rootMarkup = `
+          <main class="landing-page">
+            <header class="landing-header">
+              <a href="/" class="landing-brand">ВывозМусора <span>СПб</span></a>
+              <a href="tel:+79673448484" class="landing-phone">+7 (967) 344-84-84</a>
+            </header>
+            <nav class="landing-breadcrumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span>/</span><span>${escapeHtml(page.h1)}</span></nav>
+            <section class="landing-hero">
+              <p class="landing-eyebrow">САНКТ-ПЕТЕРБУРГ И ЛЕНИНГРАДСКАЯ ОБЛАСТЬ</p>
+              <h1>${escapeHtml(page.h1)}</h1>
+              <p class="landing-intro">${escapeHtml(page.intro)}</p>
+              <div class="landing-price"><strong>${escapeHtml(page.price)}</strong><span>${escapeHtml(page.priceNote)}</span></div>
+              <div class="landing-actions"><a class="button button-yellow" href="/#calculator">Оставить заявку</a><a class="button button-outline" href="tel:+79673448484">Позвонить</a></div>
+            </section>
+            <section class="landing-content">${sections}</section>
+            <section class="landing-faq"><h2>Частые вопросы</h2>${faq}</section>
+            <section class="landing-related"><h2>Другие услуги</h2><div>${links}</div></section>
+            <footer class="landing-footer"><a href="/">На главную</a><span>© 2026 ВывозМусора СПб · Санкт-Петербург и Ленинградская область</span></footer>
+          </main>`;
+        const schema = {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: page.h1,
+          serviceType: page.h1,
+          description: page.description,
+          areaServed: [
+            { "@type": "City", name: "Санкт-Петербург" },
+            { "@type": "AdministrativeArea", name: "Ленинградская область" }
+          ],
+          provider: { "@type": "Organization", name: "ВывозМусора СПб", url: "https://vozov-musora-spb.ru/" },
+          url: canonical
+        };
+        let html = template
+          .replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
+          .replace(/<meta\\s+name="description"[\\s\\S]*?\\/>/i, `<meta name="description" content="${escapeHtml(page.description)}" />`)
+          .replace(/<link\\s+rel="canonical"[^>]*\\/>/i, `<link rel="canonical" href="${canonical}" />`)
+          .replace(/<meta\\s+property="og:title"[^>]*\\/>/i, `<meta property="og:title" content="${escapeHtml(page.title)}" />`)
+          .replace(/<meta\\s+property="og:description"[^>]*\\/>/i, `<meta property="og:description" content="${escapeHtml(page.description)}" />`)
+          .replace(/<meta\\s+property="og:url"[^>]*\\/>/i, `<meta property="og:url" content="${canonical}" />`)
+          .replace('<div id="root"></div>', `<div id="root">${rootMarkup}</div>`)
+          .replace("</head>", `<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
+        const destination = path.join(root, page.slug, "index.html");
+        await fs.mkdir(path.dirname(destination), { recursive: true });
+        await fs.writeFile(destination, html, "utf8");
+      }
+      console.log(`Generated ${pages.length} SEO landing pages.`);
+    }
+  };
+}
+
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [react(), tailwindcss(), viteSingleFile(), seoStaticPages()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
