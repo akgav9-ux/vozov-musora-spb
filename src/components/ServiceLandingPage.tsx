@@ -160,15 +160,7 @@ const baseLandings: Landing[] = [
 
 const landings: Landing[] = [...baseLandings, ...(additionalLandings as Landing[])];
 
-const serviceLinks = [
-  ["vyvoz-stroitelnogo-musora-spb", "Строительный мусор"],
-  ["vyvoz-bytovogo-musora-spb", "Бытовой мусор"],
-  ["vyvoz-staroy-mebeli-spb", "Старая мебель и техника"],
-  ["vyvoz-musora-v-meshkah-spb", "Мусор в мешках"],
-  ["vyvoz-musora-konteynerom-spb", "Контейнеры"],
-  ["gruzchiki-spb", "Грузчики"],
-  ["demontazh-spb", "Демонтаж"]
-] as const;
+
 
 export default function ServiceLandingPage({ pathname }: { pathname: string }) {
   const page = landings.find((item) => pathname.replace(/\/$/, "").endsWith(item.slug));
@@ -223,7 +215,7 @@ export default function ServiceLandingPage({ pathname }: { pathname: string }) {
       </section>
       <section className="landing-related">
         <h2>Другие услуги</h2>
-        <div>{serviceLinks.filter(([slug]) => slug !== page.slug).map(([slug, label]) => <a key={slug} href={`/${slug}`}>{label}<ArrowRight size={16} /></a>)}</div>
+        <div>{landings.filter((item) => item.slug !== page.slug).map((item) => <a key={item.slug} href={`/${item.slug}`}>{item.h1}<ArrowRight size={16} /></a>)}</div>
       </section>
       <footer className="landing-footer">
         <a href="/"><ArrowLeft size={17} /> На главную</a>
