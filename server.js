@@ -656,12 +656,16 @@ async function handleTelegramUpdate(update) {
 async function serveStatic(req, res) {
   const pathname = new URL(req.url, "http://localhost").pathname;
   const requested = pathname === "/" ? "/index.html" : decodeURIComponent(pathname);
-  const file = path.resolve(DIST, "." + requested);
+  let file = path.resolve(DIST, "." + requested);
   if (!file.startsWith(DIST + path.sep) && file !== path.join(DIST, "index.html")) {
     return json(res, 403, { error: "Forbidden" });
   }
   try {
-    const stat = await fs.promises.stat(file);
+    let stat = await fs.promises.stat(file);
+    if (stat.isDirectory()) {
+      file = path.join(file, "index.html");
+      stat = await fs.promises.stat(file);
+    }
     if (!stat.isFile()) throw new Error("Not a file");
     res.writeHead(200, {
       "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
