@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import additionalLandings from "../../seo-pages.json";
 import { ArrowLeft, ArrowRight, Check, Phone } from "lucide-react";
 
-type Landing = {
+export type Landing = {
   slug: string;
   title: string;
   description: string;
@@ -14,7 +15,7 @@ type Landing = {
   serviceId: string;
 };
 
-const landings: Landing[] = [
+const baseLandings: Landing[] = [
   {
     slug: "vyvoz-stroitelnogo-musora-spb",
     title: "Вывоз строительного мусора в СПб и области — цены от 2 000 ₽",
@@ -156,6 +157,8 @@ const landings: Landing[] = [
     ]
   }
 ];
+
+const landings: Landing[] = [...baseLandings, ...(additionalLandings as Landing[])];
 
 const serviceLinks = [
   ["vyvoz-stroitelnogo-musora-spb", "Строительный мусор"],
