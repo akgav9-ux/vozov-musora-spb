@@ -77,7 +77,14 @@ function seoStaticPages() {
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await fs.writeFile(destination, html, "utf8");
       }
-      console.log(`Generated ${pages.length} SEO landing pages.`);
+      const lastmod = new Date().toISOString().slice(0, 10);
+      const sitemapUrls = [
+        `  <url><loc>https://vozov-musora-spb.ru/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+        ...pages.map((page: any) => `  <url><loc>https://vozov-musora-spb.ru/${escapeHtml(page.slug)}</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq><priority>${page.slug === "prices" ? "0.8" : "0.7"}</priority></url>`)
+      ];
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${sitemapUrls.join("\\n")}\\n</urlset>\\n`;
+      await fs.writeFile(path.join(root, "sitemap.xml"), sitemap, "utf8");
+      console.log(`Generated ${pages.length} SEO landing pages and ${sitemapUrls.length} sitemap URLs.`);
     }
   };
 }
