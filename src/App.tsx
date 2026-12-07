@@ -34,6 +34,7 @@ import {
   VkIcon,
   WhatsAppIcon,
 } from "./components/Icons";
+import seoPages from "../seo-pages.json";
 import {
   formatPhone,
   initialReviews,
@@ -1253,6 +1254,27 @@ export default function App() {
               </motion.button>
             ))}
           </div>
+        </section>
+
+        <section className="seo-links-section site-container" aria-labelledby="seo-links-heading">
+          <div className="section-heading">
+            <span />
+            <h2 id="seo-links-heading">Что ещё можем вывезти</h2>
+            <span />
+          </div>
+          <p className="seo-links-intro">Отдельные страницы помогут быстро выбрать нужную услугу и узнать, какие сведения подготовить для расчёта стоимости.</p>
+          <nav className="seo-links-grid" aria-label="Все услуги по вывозу">
+            <a href="/vyvoz-stroitelnogo-musora-spb">Строительный мусор</a>
+            <a href="/vyvoz-bytovogo-musora-spb">Бытовой мусор</a>
+            <a href="/vyvoz-staroy-mebeli-spb">Старая мебель и техника</a>
+            <a href="/vyvoz-musora-v-meshkah-spb">Мусор в мешках</a>
+            <a href="/vyvoz-musora-konteynerom-spb">Контейнеры</a>
+            <a href="/gruzchiki-spb">Грузчики</a>
+            <a href="/demontazh-spb">Демонтаж</a>
+            {seoPages.map((page) => (
+              <a href={`/${page.slug}`} key={page.slug}>{page.h1}</a>
+            ))}
+          </nav>
         </section>
 
         <section
