@@ -6,6 +6,15 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const DIST = path.join(__dirname, "dist");
+let renderSsr = null;
+try {
+  const ssrModule = await import("./dist/server/entry-server.js");
+  renderSsr = ssrModule.render;
+  console.log("React SSR renderer loaded.");
+} catch (error) {
+  console.error("SSR renderer could not be loaded:", error.message);
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -655,6 +664,22 @@ async function handleTelegramUpdate(update) {
 
 async function serveStatic(req, res) {
   const pathname = new URL(req.url, "http://localhost").pathname;
+  if (renderSsr && ["/", "/prices", "/karta-sayta", "/karta-sayta/"].includes(pathname)) {
+    try {
+      const template = await fs.promises.readFile(path.join(DIST, "index.html"), "utf8");
+      const markup = renderSsr(pathname);
+      const html = template.replace('<div id="root"></div>', '<div id="root">' + markup + '</div>');
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-cache",
+        "x-render-mode": "ssr",
+      });
+      res.end(html);
+      return;
+    } catch (error) {
+      console.error("SSR render failed:", error.message);
+    }
+  }
   const requested = pathname === "/" ? "/index.html" : decodeURIComponent(pathname);
   let file = path.resolve(DIST, "." + requested);
   if (!file.startsWith(DIST + path.sep) && file !== path.join(DIST, "index.html")) {
