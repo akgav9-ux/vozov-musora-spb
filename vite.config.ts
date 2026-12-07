@@ -10,10 +10,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function seoStaticPages() {
+  let isSsrBuild = false;
   return {
+    configResolved(config: any) { isSsrBuild = Boolean(config.build.ssr); },
     name: "seo-static-pages",
     apply: "build" as const,
     async closeBundle() {
+      if (isSsrBuild) return;
       const root = path.resolve(__dirname, "dist");
       const pages = JSON.parse(await fs.readFile(path.resolve(__dirname, "seo-pages.json"), "utf8"));
       const template = await fs.readFile(path.join(root, "index.html"), "utf8");
