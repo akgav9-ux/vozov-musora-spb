@@ -66,11 +66,11 @@ function seoStaticPages() {
         };
         let html = template
           .replace(new RegExp("<title>[\\s\\S]*?</title>", "i"), `<title>${escapeHtml(page.title)}</title>`)
-          .replace(/<meta\s+name="description"[\s\S]*?\\/>/i, `<meta name="description" content="${escapeHtml(page.description)}" />`)
-          .replace(/<link\s+rel="canonical"[^>]*\\/>/i, `<link rel="canonical" href="${canonical}" />`)
-          .replace(/<meta\s+property="og:title"[^>]*\\/>/i, `<meta property="og:title" content="${escapeHtml(page.title)}" />`)
-          .replace(/<meta\s+property="og:description"[^>]*\\/>/i, `<meta property="og:description" content="${escapeHtml(page.description)}" />`)
-          .replace(/<meta\s+property="og:url"[^>]*\\/>/i, `<meta property="og:url" content="${canonical}" />`)
+          .replace(new RegExp('<meta\\s+name="description"[\\s\\S]*?/>', "i"), `<meta name="description" content="${escapeHtml(page.description)}" />`)
+          .replace(new RegExp('<link\\s+rel="canonical"[^>]*/>', "i"), `<link rel="canonical" href="${canonical}" />`)
+          .replace(new RegExp('<meta\\s+property="og:title"[^>]*/>', "i"), `<meta property="og:title" content="${escapeHtml(page.title)}" />`)
+          .replace(new RegExp('<meta\\s+property="og:description"[^>]*/>', "i"), `<meta property="og:description" content="${escapeHtml(page.description)}" />`)
+          .replace(new RegExp('<meta\\s+property="og:url"[^>]*/>', "i"), `<meta property="og:url" content="${canonical}" />`)
           .replace('<div id="root"></div>', `<div id="root">${rootMarkup}</div>`)
           .replace("</head>", `<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
         const destination = path.join(root, page.slug, "index.html");
