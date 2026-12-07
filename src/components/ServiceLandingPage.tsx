@@ -158,7 +158,7 @@ const baseLandings: Landing[] = [
   }
 ];
 
-const landings: Landing[] = [...baseLandings, ...(additionalLandings as Landing[])];
+const landings: Landing[] = [...baseLandings, ...(additionalLandings as Landing[]).filter((page) => !baseLandings.some((base) => base.slug === page.slug))];
 
 
 
