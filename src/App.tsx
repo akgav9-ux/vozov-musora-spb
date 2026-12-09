@@ -60,6 +60,16 @@ type ModalState =
   | { type: "about" | "prices" | "reviews" | "privacy" | "sitemap" }
   | null;
 
+type MetricaGoal = "phone_click" | "order_sent" | "telegram_click" | "calculator_used";
+
+function trackMetricaGoal(goal: MetricaGoal) {
+  if (typeof window === "undefined") return;
+  const metricaWindow = window as Window & {
+    ym?: (counterId: number, action: "reachGoal", goalName: string) => void;
+  };
+  metricaWindow.ym?.(114984596, "reachGoal", goal);
+}
+
 const benefits = [
   "Быстрая подача машины",
   "Честные цены без скрытых платежей",
@@ -186,6 +196,7 @@ function Calculator({ onRequest }: { onRequest: (quote: Quote) => void }) {
       address, type, volume: quantity || (volume ? "Контейнер " + volume + " м³" : "Объём уточняется"),
       phone, details: detailLines.join("\n"), price: 0,
     });
+    trackMetricaGoal("calculator_used");
   };
 
   return (
@@ -349,6 +360,7 @@ function RequestForm({
       });
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Не удалось отправить заявку.");
+      trackMetricaGoal("order_sent");
       setTelegramSent(Boolean(result.telegramSent));
       setReady(true);
     } catch (error) {
@@ -810,6 +822,19 @@ export default function App({ pathname: initialPathname }: { pathname?: string }
   const reduceMotion = useReducedMotion();
   const closeModal = useCallback(() => setModal(null), []);
   const pathname = initialPathname ?? (typeof window !== "undefined" ? window.location.pathname : "/");
+
+  useEffect(() => {
+    const trackContactClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest("a");
+      if (!link) return;
+      if (link.matches('a[href^="tel:"]')) trackMetricaGoal("phone_click");
+      if (link.href.includes("t.me/")) trackMetricaGoal("telegram_click");
+    };
+    document.addEventListener("click", trackContactClick);
+    return () => document.removeEventListener("click", trackContactClick);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
