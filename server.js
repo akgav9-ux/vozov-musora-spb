@@ -17,6 +17,7 @@ try {
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -668,7 +669,42 @@ async function serveStatic(req, res) {
     try {
       const template = await fs.promises.readFile(path.join(DIST, "index.html"), "utf8");
       const markup = renderSsr(pathname);
-      const html = template.replace('<div id="root"></div>', '<div id="root">' + markup + '</div>');
+      let html = template.replace('<div id="root"></div>', '<div id="root">' + markup + '</div>');
+
+      // useEffect does not run during SSR, so standalone routes need their own
+      // title, description, Open Graph URL and canonical before the HTML is sent.
+      const routeMeta = {
+        "/prices": {
+          title: "Цены на вывоз мусора в Санкт-Петербурге и области — ВывозМусора СПб",
+          description: "Смета на вывоз мусора в Санкт-Петербурге и Ленинградской области: контейнеры, пухто, самосвалы и техника. Итоговую стоимость и условия погрузки согласуем до заказа.",
+          canonical: "https://vozov-musora-spb.ru/prices",
+        },
+        "/karta-sayta": {
+          title: "Карта сайта — Вывоз мусора в Санкт-Петербурге и области",
+          description: "Все основные страницы сайта: вывоз строительного и бытового мусора, мебели, услуги грузчиков, контейнеры, демонтаж, районы Санкт-Петербурга и города Ленинградской области.",
+          canonical: "https://vozov-musora-spb.ru/karta-sayta",
+        },
+        "/karta-sayta/": {
+          title: "Карта сайта — Вывоз мусора в Санкт-Петербурге и области",
+          description: "Все основные страницы сайта: вывоз строительного и бытового мусора, мебели, услуги грузчиков, контейнеры, демонтаж, районы Санкт-Петербурга и города Ленинградской области.",
+          canonical: "https://vozov-musora-spb.ru/karta-sayta",
+        },
+      };
+      const meta = routeMeta[pathname];
+      if (meta) {
+        const escapeAttribute = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        const title = escapeAttribute(meta.title);
+        const description = escapeAttribute(meta.description);
+        const canonical = escapeAttribute(meta.canonical);
+        html = html
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+          .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`)
+          .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${canonical}" />`)
+          .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
+          .replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${description}" />`)
+          .replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${canonical}" />`);
+      }
+
       res.writeHead(200, {
         "content-type": "text/html; charset=utf-8",
         "cache-control": "no-cache",
@@ -694,18 +730,18 @@ async function serveStatic(req, res) {
     if (!stat.isFile()) throw new Error("Not a file");
     res.writeHead(200, {
       "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+      "content-length": stat.size,
       "cache-control": path.extname(file) === ".html" ? "no-cache" : "public, max-age=86400",
+      "x-content-type-options": "nosniff",
     });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
     fs.createReadStream(file).pipe(res);
   } catch {
-    if (!path.extname(pathname)) {
-      try {
-        const html = await fs.promises.readFile(path.join(DIST, "index.html"));
-        res.writeHead(200, { "content-type": MIME[".html"], "cache-control": "no-cache" });
-        res.end(html);
-        return;
-      } catch {}
-    }
+    // All public routes are generated as real static HTML files or handled by SSR above.
+    // Never return the homepage with HTTP 200 for an unknown URL (soft 404).
     json(res, 404, { error: "Not found" });
   }
 }
