@@ -44,6 +44,9 @@ jobs:
                 via: item.via.map((entry) => typeof entry === 'string' ? entry : entry.title)
               }));
             }
+            if (entries.some(([, item]) => item.severity === 'critical')) {
+              throw new Error('Critical dependency vulnerability detected.');
+            }
           }
           NODE
       - name: Build site and prerender SEO pages
