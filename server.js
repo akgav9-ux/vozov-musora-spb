@@ -668,7 +668,42 @@ async function serveStatic(req, res) {
     try {
       const template = await fs.promises.readFile(path.join(DIST, "index.html"), "utf8");
       const markup = renderSsr(pathname);
-      const html = template.replace('<div id="root"></div>', '<div id="root">' + markup + '</div>');
+      let html = template.replace('<div id="root"></div>', '<div id="root">' + markup + '</div>');
+
+      // useEffect does not run during SSR, so standalone routes need their own
+      // title, description, Open Graph URL and canonical before the HTML is sent.
+      const routeMeta: Record<string, { title: string; description: string; canonical: string }> = {
+        "/prices": {
+          title: "Цены на вывоз мусора в Санкт-Петербурге и области — ВывозМусора СПб",
+          description: "Смета на вывоз мусора в Санкт-Петербурге и Ленинградской области: контейнеры, пухто, самосвалы и техника. Итоговую стоимость и условия погрузки согласуем до заказа.",
+          canonical: "https://vozov-musora-spb.ru/prices",
+        },
+        "/karta-sayta": {
+          title: "Карта сайта — Вывоз мусора в Санкт-Петербурге и области",
+          description: "Все основные страницы сайта: вывоз строительного и бытового мусора, мебели, услуги грузчиков, контейнеры, демонтаж, районы Санкт-Петербурга и города Ленинградской области.",
+          canonical: "https://vozov-musora-spb.ru/karta-sayta",
+        },
+        "/karta-sayta/": {
+          title: "Карта сайта — Вывоз мусора в Санкт-Петербурге и области",
+          description: "Все основные страницы сайта: вывоз строительного и бытового мусора, мебели, услуги грузчиков, контейнеры, демонтаж, районы Санкт-Петербурга и города Ленинградской области.",
+          canonical: "https://vozov-musora-spb.ru/karta-sayta",
+        },
+      };
+      const meta = routeMeta[pathname];
+      if (meta) {
+        const escapeAttribute = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        const title = escapeAttribute(meta.title);
+        const description = escapeAttribute(meta.description);
+        const canonical = escapeAttribute(meta.canonical);
+        html = html
+          .replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${title}</title>`)
+          .replace(/<meta\\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`)
+          .replace(/<link\\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${canonical}" />`)
+          .replace(/<meta\\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
+          .replace(/<meta\\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${description}" />`)
+          .replace(/<meta\\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${canonical}" />`);
+      }
+
       res.writeHead(200, {
         "content-type": "text/html; charset=utf-8",
         "cache-control": "no-cache",
