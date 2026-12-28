@@ -694,18 +694,18 @@ async function serveStatic(req, res) {
     if (!stat.isFile()) throw new Error("Not a file");
     res.writeHead(200, {
       "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+      "content-length": stat.size,
       "cache-control": path.extname(file) === ".html" ? "no-cache" : "public, max-age=86400",
+      "x-content-type-options": "nosniff",
     });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
     fs.createReadStream(file).pipe(res);
   } catch {
-    if (!path.extname(pathname)) {
-      try {
-        const html = await fs.promises.readFile(path.join(DIST, "index.html"));
-        res.writeHead(200, { "content-type": MIME[".html"], "cache-control": "no-cache" });
-        res.end(html);
-        return;
-      } catch {}
-    }
+    // All public routes are generated as real static HTML files or handled by SSR above.
+    // Never return the homepage with HTTP 200 for an unknown URL (soft 404).
     json(res, 404, { error: "Not found" });
   }
 }
