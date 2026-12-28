@@ -8,10 +8,10 @@ const SITEMAP_PATH = new URL("../dist/sitemap.xml", import.meta.url);
 async function readUrls(source) {
   if (source === "--sitemap") {
     const sitemap = await fs.readFile(SITEMAP_PATH, "utf8");
-    return [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1].trim());
+    return [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].trim());
   }
   const input = await fs.readFile(source, "utf8");
-  return input.split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
+  return input.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
 }
 
 async function mapWithConcurrency(items, limit, callback) {
