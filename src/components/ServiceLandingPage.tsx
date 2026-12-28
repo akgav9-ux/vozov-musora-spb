@@ -49,11 +49,18 @@ export default function ServiceLandingPage({ pathname }: { pathname: string }) {
     loaders: ["gruzchiki-spb", "vyvoz-staroy-mebeli-spb", "vyvoz-stroitelnogo-musora-spb", "demontazh-spb"],
     apartment: ["vyvoz-bytovogo-musora-spb", "vyvoz-staroy-mebeli-spb", "vyvoz-musora-v-meshkah-spb", "gruzchiki-spb", "vyvoz-musora-iz-ofisa-spb", "vyvoz-musora-s-dachi-spb"],
   };
-  const relatedPages = (relatedSlugsByService[page.serviceId] || [])
+  const curatedRelatedPages = (relatedSlugsByService[page.serviceId] || [])
     .filter((slug) => slug !== page.slug)
     .map((slug) => landings.find((item) => item.slug === slug))
-    .filter((item): item is Landing => Boolean(item))
-    .slice(0, 6);
+    .filter((item): item is Landing => Boolean(item));
+  const relatedPages = [
+    ...curatedRelatedPages,
+    ...landings.filter((item) =>
+      item.serviceId === page.serviceId &&
+      item.slug !== page.slug &&
+      !curatedRelatedPages.some((related) => related.slug === item.slug)
+    )
+  ].slice(0, 6);
 
   return (
     <main className="landing-page">
