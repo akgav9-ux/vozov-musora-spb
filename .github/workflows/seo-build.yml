@@ -27,7 +27,7 @@ jobs:
           import fs from 'node:fs';
           const pages = JSON.parse(fs.readFileSync('seo-pages.json', 'utf8'));
           const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
-          const urls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1]);
+          const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
           if (new Set(urls).size !== urls.length) throw new Error('Duplicate URL in sitemap');
           for (const required of ['https://vozov-musora-spb.ru/', 'https://vozov-musora-spb.ru/prices', 'https://vozov-musora-spb.ru/karta-sayta']) {
             if (!urls.includes(required)) throw new Error(`Missing required sitemap URL: ${required}`);
@@ -46,8 +46,8 @@ jobs:
             if (!urls.includes(`https://vozov-musora-spb.ru/${page.slug}`)) {
               throw new Error(`Missing sitemap URL: ${page.slug}`);
             }
-            const related = html.match(/<section class="landing-related">([\\s\\S]*?)<\\/section>/);
-            const relatedLinks = related ? [...related[1].matchAll(/<a\\s/g)].length : 0;
+            const related = html.match(/<section class="landing-related">([\s\S]*?)<\/section>/);
+            const relatedLinks = related ? [...related[1].matchAll(/<a\s/g)].length : 0;
             if (relatedLinks > 6) throw new Error(`Too many unrelated links in: ${file}`);
           }
           console.log(`Verified ${pages.length} generated landing pages and ${urls.length} unique sitemap URLs.`);
