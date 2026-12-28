@@ -672,7 +672,7 @@ async function serveStatic(req, res) {
 
       // useEffect does not run during SSR, so standalone routes need their own
       // title, description, Open Graph URL and canonical before the HTML is sent.
-      const routeMeta: Record<string, { title: string; description: string; canonical: string }> = {
+      const routeMeta = {
         "/prices": {
           title: "Цены на вывоз мусора в Санкт-Петербурге и области — ВывозМусора СПб",
           description: "Смета на вывоз мусора в Санкт-Петербурге и Ленинградской области: контейнеры, пухто, самосвалы и техника. Итоговую стоимость и условия погрузки согласуем до заказа.",
@@ -696,12 +696,12 @@ async function serveStatic(req, res) {
         const description = escapeAttribute(meta.description);
         const canonical = escapeAttribute(meta.canonical);
         html = html
-          .replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${title}</title>`)
-          .replace(/<meta\\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`)
-          .replace(/<link\\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${canonical}" />`)
-          .replace(/<meta\\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
-          .replace(/<meta\\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${description}" />`)
-          .replace(/<meta\\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${canonical}" />`);
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+          .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${description}" />`)
+          .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${canonical}" />`)
+          .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
+          .replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${description}" />`)
+          .replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${canonical}" />`);
       }
 
       res.writeHead(200, {
