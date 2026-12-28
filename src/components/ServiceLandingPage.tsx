@@ -39,6 +39,22 @@ export default function ServiceLandingPage({ pathname }: { pathname: string }) {
   }, [page]);
 
   if (!page) return null;
+
+  const relatedSlugsByService: Record<string, string[]> = {
+    furniture: ["vyvoz-staroy-mebeli-spb", "vyvoz-krupnogabaritnogo-musora-spb", "vyvoz-divana-spb", "vyvoz-shkafa-spb", "vyvoz-krovati-matrasa-spb", "vyvoz-holodilnika-spb", "vyvoz-stiralnoy-mashiny-spb"],
+    bags: ["vyvoz-musora-v-meshkah-spb", "vyvoz-kirpicha-betona-spb", "vyvoz-stroitelnogo-musora-spb", "vyvoz-musora-posle-demontazha-spb"],
+    demolition: ["demontazh-spb", "vyvoz-musora-posle-demontazha-spb", "vyvoz-stroitelnogo-musora-spb", "gruzchiki-spb"],
+    renovation: ["vyvoz-stroitelnogo-musora-spb", "vyvoz-staryh-okon-dverey-spb", "vyvoz-musora-v-meshkah-spb", "vyvoz-kirpicha-betona-spb", "demontazh-spb"],
+    container: ["vyvoz-musora-konteynerom-spb", "vyvoz-stroitelnogo-musora-spb", "gruzchiki-spb", "prices"],
+    loaders: ["gruzchiki-spb", "vyvoz-staroy-mebeli-spb", "vyvoz-stroitelnogo-musora-spb", "demontazh-spb"],
+    apartment: ["vyvoz-bytovogo-musora-spb", "vyvoz-staroy-mebeli-spb", "vyvoz-musora-v-meshkah-spb", "gruzchiki-spb", "vyvoz-musora-iz-ofisa-spb", "vyvoz-musora-s-dachi-spb"],
+  };
+  const relatedPages = (relatedSlugsByService[page.serviceId] || [])
+    .filter((slug) => slug !== page.slug)
+    .map((slug) => landings.find((item) => item.slug === slug))
+    .filter((item): item is Landing => Boolean(item))
+    .slice(0, 6);
+
   return (
     <main className="landing-page">
       <header className="landing-header">
@@ -72,7 +88,7 @@ export default function ServiceLandingPage({ pathname }: { pathname: string }) {
       </section>
       <section className="landing-related">
         <h2>Другие услуги</h2>
-        <div>{landings.filter((item) => item.slug !== page.slug).map((item) => <a key={item.slug} href={`/${item.slug}`}>{item.h1}<ArrowRight size={16} /></a>)}</div>
+        <div>{relatedPages.map((item) => <a key={item.slug} href={`/${item.slug}`}>{item.h1}<ArrowRight size={16} /></a>)}</div>
       </section>
       <footer className="landing-footer">
         <a href="/"><ArrowLeft size={17} /> На главную</a>
