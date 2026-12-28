@@ -43,11 +43,18 @@ function seoStaticPages() {
           apartment: ["vyvoz-bytovogo-musora-spb", "vyvoz-staroy-mebeli-spb", "vyvoz-musora-v-meshkah-spb", "gruzchiki-spb", "vyvoz-musora-iz-ofisa-spb", "vyvoz-musora-s-dachi-spb"]
         };
         const relatedSlugs = relatedSlugsByService[page.serviceId] || [];
-        const relatedPages = relatedSlugs
+        const curatedRelatedPages = relatedSlugs
           .filter((slug: string) => slug !== page.slug)
           .map((slug: string) => pages.find((item: any) => item.slug === slug))
-          .filter(Boolean)
-          .slice(0, 6);
+          .filter(Boolean);
+        const relatedPages = [
+          ...curatedRelatedPages,
+          ...pages.filter((item: any) =>
+            item.serviceId === page.serviceId &&
+            item.slug !== page.slug &&
+            !curatedRelatedPages.some((related: any) => related.slug === item.slug)
+          )
+        ].slice(0, 6);
         const links = relatedPages.map((item: any) =>
           `<a href="/${escapeHtml(item.slug)}">${escapeHtml(item.h1)}</a>`).join("");
         const rootMarkup = `
